@@ -1,0 +1,21 @@
+# Raw and processed data
+data/raw/
+data/processed/
+
+# Model artifacts and evaluation results
+models/
+results/
+
+# Python caches and notebooks
+__pycache__/
+*.py[cod]
+*$py.class
+.ipynb_checkpoints/
+
+# Virtual environments
+.venv/
+venv/
+env/
+
+# OS / editor noise
+.DS_Store

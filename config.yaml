@@ -1,0 +1,22 @@
+seed: 42
+
+paths:
+  raw_dir: data/raw
+  processed_dir: data/processed
+  sales_file: data/raw/sales_train_validation.csv
+  calendar_file: data/raw/calendar.csv
+  sell_prices_file: data/raw/sell_prices.csv
+  processed_sales_file: data/processed/sales_long.parquet
+  models_dir: models
+  results_dir: results
+
+subset:
+  store_ids:
+    - CA_1
+  sample_items: 200
+
+forecast:
+  horizons:
+    - 7
+    - 14
+    - 28
