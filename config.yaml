@@ -1,22 +1,31 @@
 seed: 42
 
 paths:
-  raw_dir: data/raw
+  raw_dir: public
   processed_dir: data/processed
-  sales_file: data/raw/sales_train_validation.csv
-  calendar_file: data/raw/calendar.csv
-  sell_prices_file: data/raw/sell_prices.csv
+  sales_file: public/sales_train_validation.csv
+  calendar_file: public/calendar.csv
+  sell_prices_file: public/sell_prices.csv
   processed_sales_file: data/processed/sales_long.parquet
+  cleaned_sales_file: data/processed/sales_clean.parquet
   models_dir: models
   results_dir: results
 
 subset:
   store_ids:
     - CA_1
+    - TX_1
+    - WI_1
   sample_items: 200
+
+cleaning:
+  stockout_run_threshold: 14
+  outlier_quantile: 0.995
+  drop_pre_launch: true
 
 forecast:
   horizons:
     - 7
     - 14
     - 28
+  val_days: 28

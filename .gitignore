@@ -1,10 +1,11 @@
 # Raw and processed data
-data/raw/
-data/processed/
+/data/raw/
+/data/processed/
+/public/*.csv
 
 # Model artifacts and evaluation results
-models/
-results/
+/models/
+/results/
 
 # Python caches and notebooks
 __pycache__/

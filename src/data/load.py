@@ -121,6 +121,16 @@ def melt_sales(sales_df: pd.DataFrame) -> pd.DataFrame:
     return melted
 
 
+def read_calendar(calendar_path: Path) -> pd.DataFrame:
+    """Read calendar CSV and normalize whitespace-padded headers and values."""
+    df = pd.read_csv(calendar_path)
+    df.columns = df.columns.str.strip()
+    obj_cols = df.select_dtypes(include=["object", "string"]).columns
+    for col in obj_cols:
+        df[col] = df[col].astype("string").str.strip().replace("", pd.NA)
+    return df
+
+
 def join_calendar(sales_long: pd.DataFrame, calendar_df: pd.DataFrame) -> pd.DataFrame:
     """Join calendar attributes onto long sales and select the matching state's SNAP flag."""
     cal_subset = calendar_df[CALENDAR_COLS].copy()
@@ -224,7 +234,7 @@ def run_load_pipeline(config_path: Path = DEFAULT_CONFIG_PATH) -> Path:
 
     logger.info("Reading raw CSV files from %s", resolve_path(paths_cfg["raw_dir"]))
     sales_df = pd.read_csv(sales_path)
-    calendar_df = pd.read_csv(calendar_path)
+    calendar_df = read_calendar(calendar_path)
     prices_df = pd.read_csv(prices_path)
 
     sales_subset = filter_sales_subset(
