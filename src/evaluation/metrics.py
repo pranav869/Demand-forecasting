@@ -71,10 +71,12 @@ def evaluate_predictions(
     target_col: str = "sales",
     horizons: tuple[int, ...] = (7, 14, 28),
     seasonality: int = 7,
+    group_cols: tuple[str, ...] = ("store_id", "cat_id", "segment"),
 ) -> pd.DataFrame:
     scales = compute_series_mase_scales(train_df, target_col=target_col, seasonality=seasonality)
     val_dates = np.sort(val_df["date"].unique())
     records: list[dict[str, object]] = []
+    active_group_cols = [col for col in group_cols if col in val_df.columns]
 
     for h in horizons:
         if h > len(val_dates):
@@ -98,7 +100,7 @@ def evaluate_predictions(
                 }
             )
 
-        for group_col in ("store_id", "cat_id"):
+        for group_col in active_group_cols:
             for group_val, grp in sub.groupby(group_col, observed=True):
                 y_g_true = grp[target_col].to_numpy(dtype=np.float64)
                 for model_name, pred_col in model_cols.items():
@@ -117,3 +119,29 @@ def evaluate_predictions(
                     )
 
     return pd.DataFrame.from_records(records)
+
+
+def to_long_metrics_table(metrics_df: pd.DataFrame) -> pd.DataFrame:
+    """Convert wide evaluation metrics into (model, segment, horizon, metric, value) format."""
+    metric_cols = ["mae", "rmse", "wape", "mase", "bias"]
+    if metrics_df.empty:
+        return pd.DataFrame(columns=["model", "segment", "horizon", "metric", "value"])
+
+    seg_mask = (metrics_df["scope"] == "overall") | metrics_df["scope"].astype(str).str.startswith("segment=")
+    filtered = metrics_df.loc[seg_mask].copy()
+    filtered["segment"] = np.where(
+        filtered["scope"] == "overall",
+        "overall",
+        filtered["scope"].astype(str).str.replace("segment=", "", regex=False),
+    )
+
+    present_metrics = [m for m in metric_cols if m in filtered.columns]
+    long_df = filtered.melt(
+        id_vars=["model", "segment", "horizon"],
+        value_vars=present_metrics,
+        var_name="metric",
+        value_name="value",
+    )
+    long_df["horizon"] = long_df["horizon"].astype(int)
+    long_df["value"] = long_df["value"].astype(float)
+    return long_df.sort_values(["horizon", "segment", "model", "metric"]).reset_index(drop=True)

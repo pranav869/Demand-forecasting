@@ -10,6 +10,7 @@ paths:
   cleaned_sales_file: data/processed/sales_clean.parquet
   models_dir: models
   results_dir: results
+  segments_file: results/segments.parquet
 
 subset:
   store_ids:
@@ -23,9 +24,99 @@ cleaning:
   outlier_quantile: 0.995
   drop_pre_launch: true
 
+segmentation:
+  adi_threshold: 1.32
+  cv2_threshold: 0.49
+  target_col: sales
+  use_train_only: true
+
+baselines:
+  seasonality: 7
+  ma_window: 28
+  damped_trend: true
+  clip_non_negative: true
+
+features:
+  lags:
+    - 1
+    - 7
+    - 14
+    - 28
+  rolling_windows:
+    - 7
+    - 14
+    - 28
+  max_days_to_event: 30
+  target_col: sales_clean
+
+models:
+  multi_horizon_strategy: recursive
+  croston:
+    alpha: 0.1
+    tsb_alpha_d: 0.1
+    tsb_alpha_p: 0.1
+  sarima:
+    order:
+      - 1
+      - 1
+      - 1
+    seasonal_order:
+      - 1
+      - 0
+      - 1
+      - 7
+    max_series: 30
+    maxiter: 50
+  prophet:
+    max_series: 30
+    weekly_seasonality: true
+    yearly_seasonality: true
+    daily_seasonality: false
+  gbm:
+    n_estimators: 300
+    learning_rate: 0.05
+    num_leaves: 31
+    subsample: 0.8
+    colsample_bytree: 0.8
+    min_child_samples: 20
+  lstm:
+    max_series: 40
+    lookback: 28
+    epochs: 15
+    batch_size: 256
+    patience: 3
+    lstm_units: 32
+  hybrid:
+    base_model: seasonal_naive
+    residual_estimator: gbm
+    n_estimators: 200
+    learning_rate: 0.05
+    num_leaves: 31
+
 forecast:
   horizons:
     - 7
     - 14
     - 28
   val_days: 28
+
+evaluation:
+  metrics_file: results/metrics.parquet
+  metrics_summary_csv: results/metrics_summary.csv
+  val_forecasts_file: results/val_forecasts.parquet
+  include_models:
+    - naive
+    - seasonal_naive
+    - moving_avg
+    - ses
+    - des
+    - tes
+    - croston
+    - croston_sba
+    - tsb
+    - sarima
+    - prophet
+    - lightgbm
+    - lstm
+    - mlp
+    - hybrid
